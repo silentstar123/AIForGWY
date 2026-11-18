@@ -63,6 +63,9 @@ try {
 
         $ws.Cells.Item($r, 1).Value2 = [int]$seq
         for ($c = 2; $c -le $ColCount; $c++) {
+            # 先设文本格式再写值：否则 "1.20"、"0.80" 这类会被 Excel 存成数值，
+            # 同一列里文本与数值混排，小数位也会被吃掉
+            $ws.Cells.Item($r, $c).NumberFormat = "@"
             $ws.Cells.Item($r, $c).Value2 = [string]$f[$c - 1]
         }
     }

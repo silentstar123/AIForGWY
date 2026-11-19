@@ -148,3 +148,11 @@ whenToUse: 用户要出项目审核意见、把县区报来的意见改成市级
 5. 保存。这样意见里的【依据】直接跳到原文首页（关键信息索引表），翻两页就能对数据。
 
 **坑**：Word COM 连续合并十几个大文件（几十到一百多 MB）时，Word 进程容易崩，报 The RPC server is unavailable (0x800706BA)，后续文件全部失败。稳妥办法是**每份单独起一个 Word 进程**（处理完 Quit、释放 COM、再处理下一份），或者干脆手工在 Word 里“插入—文件”。跑批量前先拿最小的一份试通。
+
+### 依据汇编的三次翻车记录（2026-11-19）
+
+1. **书签名必须 ASCII**。Bookmarks.Add("依据材料", …) 中文名 Word 会拒或改名，锚点 w:anchor="依据材料" 永远对不上，表现为"点了没反应"。用 yiju。
+2. **先合并、后挂链接**。链接若在合并前用 python-docx 写进意见，Word 打开再保存时会把没有目标关系的 w:hyperlink 丢掉。正确顺序：Word 合并 → python-docx 补锚点 → 保存（此后不再经过 Word）。
+3. **校验不能看文件大小**。Word 重存会重压图片，合并后文件可能比原件还小（117KB 依据合进来只剩 41KB）。要看 **doc.Paragraphs.Count 是否变多**，以及 InsertFile 后 Selection.Start 是否前移。
+
+配套：PDF 依据先用 Word 另存为 docx 再 InsertFile（Word 不能直接插 PDF，会插入失败但不报错）。

@@ -134,3 +134,17 @@ whenToUse: 用户要出项目审核意见、把县区报来的意见改成市级
 - 大 docx 转 PDF 两条路都不好用：Word COM 的 ExportAsFixedFormat 对上百 MB 的文件常报 RPC 失败；LibreOffice 会把整本转完（几百页）再裁，慢到不可用。所以 **docx 依据只复制、不转换**，链接文案写"打开后见前两页"。
 
 **要精确到页，只有两条路**：让报来单位直接给 PDF；或让领导在 Word 里自己加书签。
+
+## 依据汇编（意见 + 原文合成一份）
+
+**正确形态**（2026-11 领导定的复核方式）：不单独出意见、也不单独放依据，而是**一份文件**——前两页是审核意见，后面接项目原文；意见里每个方面末尾挂【依据】链接，点一下跳到后面的原文，用 Word 内部书签（w:hyperlink w:anchor）。
+
+做法：
+
+1. 先给意见的 8 个方面段尾各加一个 w:hyperlink w:anchor="依据材料" 的【依据】小字链接（9pt、蓝色下划线）；
+2. 用 Word 打开该意见，Selection.EndKey(wdStory) → InsertBreak(wdPageBreak) → 记下插入点 Selection.Start；
+3. Selection.InsertFile(原文路径) 把原文整篇接在后面（图片、表格、页眉都保留，优于自己拼 XML）；
+4. doc.Bookmarks.Add("依据材料", doc.Range(start, Selection.End)) 把插入区做成书签；
+5. 保存。这样意见里的【依据】直接跳到原文首页（关键信息索引表），翻两页就能对数据。
+
+**坑**：Word COM 连续合并十几个大文件（几十到一百多 MB）时，Word 进程容易崩，报 The RPC server is unavailable (0x800706BA)，后续文件全部失败。稳妥办法是**每份单独起一个 Word 进程**（处理完 Quit、释放 COM、再处理下一份），或者干脆手工在 Word 里“插入—文件”。跑批量前先拿最小的一份试通。

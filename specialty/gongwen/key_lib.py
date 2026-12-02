@@ -21,10 +21,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))     # specialty/，供 paths
 
 import case_lib  # noqa: E402
+import paths  # noqa: E402
 
-ROOTS = [Path(r"G:\办公\办公"), Path(r"G:\高技术")]
+ROOTS = [paths.get("office_dir"), paths.get("tech_dir")]
 OUT = HERE / "cases" / "key"
 LIBRARY = OUT / "library.json"
 STYLE_MD = OUT / "style.md"
@@ -136,7 +138,7 @@ def score(entry: dict, path: Path) -> float:
         value += 2
     if "副主任办公会议纪要" in str(path) or "专报信息" in str(path):
         value += 3
-    if "G:\\高技术" in str(path):
+    if str(paths.get("tech_dir")) in str(path):
         value += 1
     if entry["kind"] == "其他":
         value -= 5
@@ -216,7 +218,7 @@ def write_style(entries: list[dict]) -> None:
     openings = Counter(opening_class(entry["opening"]) for entry in entries if entry["opening"])
 
     lines = ["# 写作风格画像", "",
-             f"样本 {len(entries)} 篇，来自 `G:\\办公\\办公` 和 `G:\\高技术`。", "",
+             f"样本 {len(entries)} 篇，来自 `{paths.get('office_dir')}` 和 `{paths.get('tech_dir')}`。", "",
              "## 篇幅", "",
              f"- 平均段长：{round(sum(paragraphs)/len(paragraphs), 1)} 字",
              f"- 平均句长：{round(sum(sentences)/len(sentences), 1)} 字", "",

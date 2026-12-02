@@ -6,8 +6,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import key_lib
+import paths
 
 
 class KeyLibTest(unittest.TestCase):
@@ -26,8 +28,8 @@ class KeyLibTest(unittest.TestCase):
                  "titleAlign": 1, "bodyFont": "仿宋_GB2312", "bodySize": 16,
                  "indentPt": 32, "marginsCm": [3.5, 3.5, 2.7, 2.7],
                  "recipient": "", "date": "2026年1月1日", "tables": 0, "chars": 1200}
-        ordinary = key_lib.score(entry, Path(r"G:\高技术\普通\a.docx"))
-        authored = key_lib.score(entry, Path(r"G:\高技术\副主任办公会议纪要\第2期.docx"))
+        ordinary = key_lib.score(entry, paths.get("tech_dir") / "普通" / "a.docx")
+        authored = key_lib.score(entry, paths.get("tech_dir") / "副主任办公会议纪要" / "第2期.docx")
         self.assertGreater(authored, ordinary)
 
 

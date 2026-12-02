@@ -21,6 +21,8 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))     # specialty/，供 paths
+import paths  # noqa: E402
 CASES = HERE / "cases"
 LIBRARY = CASES / "library.json"
 PROFILES = CASES / "profiles"
@@ -365,7 +367,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="公文案例库")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_scan = sub.add_parser("scan")
-    p_scan.add_argument("--roots", nargs="*", default=[r"G:\办公", str(Path.home() / "Desktop")])
+    p_scan.add_argument("--roots", nargs="*", default=[str(paths.get("office_dir").parent), str(Path.home() / "Desktop")])
     p_scan.add_argument("--min-score", type=int, default=8)
     p_scan.add_argument("--per-kind", type=int, default=8)
     p_list = sub.add_parser("list")
